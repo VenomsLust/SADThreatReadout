@@ -180,9 +180,15 @@ It goes inside that strip, at its right end, which makes the strip longer (decid
   Move that margin to our control, or there will be a gap before it.
 - That label keeps the same width whichever text it shows, so ours shouldn't shift as
   the cursor moves. Give our number a MinWidth so 3 to 4 digits don't resize the strip.
-- Space on the right: the survivor bar at the top of the screen starts 300 units from
-  the edge (`SurvivorSelectorDialog.lua`). A longer strip could touch it with many
-  survivors or a large UI scale. If so, the fallback is our own row below.
+- Space on the right: the resource bar is the close neighbour (the portraits sit below
+  it). Measured on a 2000 px wide screenshot: about 50 px free with 19 resources shown.
+  - The bar is centred and can show 21, which would take about 49 px of that.
+  - It ignores UI scale above 100% (`StrandedInfobar:SetOutsideScale`) but the strip
+    doesn't, so at about 110% they may touch.
+  - With the resource bar hidden, the portraits slide up to the top edge
+    (`SurvivorSelector:PlayExpandAnimation`). By the same measurements they'd need about
+    11 survivors to reach the strip.
+  - If it's a problem, the fallback is our own row below.
 
 - The strip's research button is a stock example of a HUD control with a tooltip
   (`RolloverTitle`, `RolloverText`, `RolloverAnchor`).
@@ -214,7 +220,8 @@ The game has its own readout of these numbers in the pause menu
 
 ## Check in game
 
-- The strip against the survivor bar with many survivors, and at other UI scales
+- The strip against the resource bar at UI scale above 100%
+- The strip against the portraits with 11+ survivors and the resource bar hidden
 - Gamepad: can the tooltip be reached?
 - Chaos and Jason tooltips, and a Peaceful game (hidden)
 - A new game, and enabling the mod mid-game
