@@ -184,7 +184,7 @@ It goes inside that strip, at its right end, which makes the strip longer (decid
   it). Measured on a 2000 px wide screenshot: about 50 px free with 19 resources shown.
   - The bar is centred and can show 21, which would take about 49 px of that.
   - It ignores UI scale above 100% (`StrandedInfobar:SetOutsideScale`) but the strip
-    doesn't, so at about 110% they may touch.
+    doesn't. In game they overlap slightly at the maximum UI scale: accepted.
   - With the resource bar hidden, the portraits slide up to the top edge
     (`SurvivorSelector:PlayExpandAnimation`). By the same measurements they'd need about
     11 survivors to reach the strip.
@@ -216,11 +216,11 @@ The game has its own readout of these numbers in the pause menu
 
 - The strip grows to fit, clear of the resource bar, and Compass sits below untouched
 - The icon (`UI/Hud/st_combat`, a crosshair) fits the strip
+- At maximum UI scale the strip overlaps the resource bar a little; not worth changing
 - Tooltip matches the resource bar's look; the sources add up to the HUD number
 
 ## Check in game
 
-- The strip against the resource bar at UI scale above 100%
 - The strip against the portraits with 11+ survivors and the resource bar hidden
 - Gamepad: can the tooltip be reached?
 - Chaos and Jason tooltips, and a Peaceful game (hidden)
