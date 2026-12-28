@@ -1,6 +1,7 @@
 # Threat Readout: design notes
 
-Status (2026-12-28): idea only, nothing built. The design below is a proposal.
+Status (2026-12-28): first version built (`mod/ThreatReadout`). Its tests pass outside
+the game; not yet seen in game (see the checks at the end).
 
 A small *Stranded: Alien Dawn* mod that shows enemy wave strength on the standard
 HUD, with a tooltip breaking down where it comes from. Display only: it reads the
