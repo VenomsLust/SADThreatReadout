@@ -41,16 +41,14 @@ def test_tooltip_hard_concordia(load):
         "Difficulty|Hard",
         "  All sources|x1.25",
         "Moon|Concordia",
-        "  Buildings|x0.8",
-        "  Resources|x0.4",
         "Survivors|150",
         "  6 survivors x 25|150",
         "Buildings|170",
-        "  Construction materials|80",
-        "  Defenses and special items|90",
+        "  Construction materials|57",
+        "  Defenses and special items|113",
         "Resources|92",
-        "  Equipped gear|6",
-        "  In storage|86",
+        "  Equipped gear|15",
+        "  In storage|77",
     ]
 
 
@@ -58,7 +56,7 @@ def test_row_format_matches_the_game(load):
     _, tr = load()
     text = tr.tooltip()
     assert "<color HUDAmount>Survivors</color><right>150<left>" in text
-    assert "\t<color HUDAmount>In storage</color><right><em>86</em><left>" in text
+    assert "\t<color HUDAmount>In storage</color><right><em>77</em><left>" in text
 
 
 def test_details_never_exceed_the_header(load):
@@ -70,7 +68,7 @@ def test_details_never_exceed_the_header(load):
 
 
 def test_difficulty_rows_differ_per_source(load):
-    _, tr = load('Game.game_difficulty = "VeryHard"; MoonInstance.ProgressYear = 50; EventProgressTime = 25')
+    _, tr = load('Game.game_difficulty = "VeryHard"; MoonInstance.ProgressYear = 50; MoonInstance.modifications.ProgressYear = {}; EventProgressTime = 25')
     r = rows(tr)
     i = r.index("Difficulty|Very Hard")
     assert r[i + 1 : i + 4] == ["  Survivors|x1.5", "  Buildings|x1.75", "  Resources|x1.75"]
@@ -78,10 +76,19 @@ def test_difficulty_rows_differ_per_source(load):
 
 
 def test_hard_on_a_moon_with_time_is_not_all_sources(load):
-    _, tr = load('Game.moon = "Chaos"')
+    _, tr = load('Game.moon = "Chaos"; MoonInstance.ProgressYear = 100')
     r = rows(tr)
     assert "  All sources|x1.25" not in r
     assert "  Survivors|x1.25" in r
+
+
+def test_moon_factors_show_only_when_the_game_uses_them(load):
+    # No difficulty modifier on these settings: the moon's own values apply.
+    _, tr = load("""MoonInstance.modifications = {}
+        MoonInstance.ProgressBuildingsFactor = 80; MoonInstance.ProgressResourcesFactor = 40""")
+    r = rows(tr)
+    i = r.index("Moon|Concordia")
+    assert r[i + 1 : i + 3] == ["  Buildings|x0.8", "  Resources|x0.4"]
 
 
 def test_jason_includes_its_multiplier(load):

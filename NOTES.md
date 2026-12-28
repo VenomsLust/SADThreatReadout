@@ -1,7 +1,7 @@
 # Threat Readout: design notes
 
-Status (2026-12-28): first version built (`mod/ThreatReadout`). Its tests pass outside
-the game; not yet seen in game (see the checks at the end).
+Status (2026-12-28): first version built (`mod/ThreatReadout`) and seen working in game
+(Medium, Concordia, 1 survivor, Compass on). Remaining checks are at the end.
 
 A small *Stranded: Alien Dawn* mod that shows enemy wave strength on the standard
 HUD, with a tooltip breaking down where it comes from. Display only: it reads the
@@ -29,14 +29,21 @@ The game keeps one number, `EventProgress`, recalculated every in-game hour
 After each recalculation the game sends `Msg("EventProgressChanged")`, but only
 if `EventProgress` changed.
 
-### Difficulty (Concordia)
+### Difficulty
 
 | | Easy | Medium | Hard | VeryHard | Insane |
 |---|---|---|---|---|---|
 | Points per survivor | 10 | 15 | 25 | 30 | 40 |
-| Buildings factor | 40% | 60% | 100% | 140% | 240% |
-| Resources factor | 16% | 30% | 50% | 70% | 120% |
-| Points per year | 0 | 0 | 0 | 50 | 200 |
+| Buildings factor | 50% | 75% | 125% | 175% | 300% |
+| Resources factor | 40% | 75% | 125% | 175% | 300% |
+| Points per year | 0 | 0 | moon's | 50 | 200 |
+
+These are the same on every moon. The moons define their own buildings and resources
+factors (Concordia 80% and 40%), but **the game doesn't use them**: a difficulty
+modifier starts from the setting's class default (100%), not the moon's value
+(`base_<prop>` in `CommonLua/Classes/Modifiers.lua`), and every difficulty modifies
+both. Points per year only survive on Hard, which doesn't modify them. Seen live on a
+Medium/Concordia save: both factors are 75, base 100.
 
 The live values are on `MoonInstance` (`ProgressSurvivor`, `ProgressYear`,
 `ProgressBuildingsFactor`, `ProgressResourcesFactor`, `ProgressVariationMin/Max`).
@@ -44,9 +51,10 @@ Sources: `Data/MoonDef.lua`, `Data/GameDifficultyDef.lua`.
 
 ### Moons
 
-- Concordia, Nyx: no variation. Nyx's base is 50 points per year (0 on Easy).
+- Concordia: no effect on strength.
+- Nyx: 50 points per year, on Hard only.
 - Jason: always x1.5.
-- Chaos: random x0.5 to x1.5, rerolled hourly. Base 100 points per year (0 on Easy).
+- Chaos: random x0.5 to x1.5, rerolled hourly; 100 points per year, on Hard only.
 
 ### From strength to enemies
 
@@ -76,7 +84,8 @@ The fraction left over is the chance of one more enemy.
 - So the earliest time is known exactly: the longer of the two. After that it is a
   roll: about 50% within 7 hours, 92% within a day, 10 hours on average.
 - The `Attack` cooldown is rolled after each attack from the moon's
-  `AttackCooldownMin/Max` (3-7 days on Concordia), scaled by difficulty. On moons with
+  `AttackCooldownMin/Max` (3-7 days on Concordia), but a difficulty that changes these
+  (all but Medium) uses the default 3-9 days instead, scaled. On moons with
   `AttackCooldownProgressReduction` it also gets shorter from 300 strength up
   (`Lua/Moon.lua`).
 - Nyx: attacks only start at night, so the wait can run on to the next night.
@@ -102,8 +111,6 @@ amounts on the right. No icons (decided 2026-12-28). Contents are a proposal. Ex
     Difficulty                         Hard
         All sources                   x1.25
     Moon                          Concordia
-        Buildings                      x0.8
-        Resources                      x0.4
     Survivors                           150
         6 survivors x 25                150
     Buildings                           170
@@ -127,7 +134,8 @@ amounts on the right. No icons (decided 2026-12-28). Contents are a proposal. Ex
   whose numbers already include them.
   - Difficulty: one "All sources" row when the multipliers match (Hard), otherwise a
     row per source. VeryHard and Insane also add points per year.
-  - Moon: its base factors, plus a "Total" row on Jason (x1.5) and Chaos (x0.5 to
+  - Moon: its buildings and resources factors only if the game uses them (see
+    Difficulty above), plus a "Total" row on Jason (x1.5) and Chaos (x0.5 to
     x1.5). That one applies to the sum, so the source rows do NOT include it: on
     Jason they add up to less than the HUD number.
 - A points source at 0 is left out (e.g. Time on Concordia below VeryHard).
@@ -198,10 +206,15 @@ The game has its own readout of these numbers in the pause menu
 - Exact number, or a label such as Low / High as well?
 - Any mod options?
 
+## Seen in game (2026-12-28, one save)
+
+- The strip grows to fit, clear of the resource bar, and Compass sits below untouched
+- The icon (`UI/Hud/st_combat`, a crosshair) fits the strip
+- Tooltip matches the resource bar's look; the sources add up to the HUD number
+
 ## Check in game
 
-- Layout at different UI scales, and with Compass on
-- The longer strip against the survivor bar, with many survivors
-- Tooltip with mouse and gamepad
-- Loading a save, and enabling the mod mid-game
-- Numbers against the cheats pause-menu readout
+- The strip against the survivor bar with many survivors, and at other UI scales
+- Gamepad: can the tooltip be reached?
+- Chaos and Jason tooltips, and a Peaceful game (hidden)
+- A new game, and enabling the mod mid-game

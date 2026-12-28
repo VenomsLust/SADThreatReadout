@@ -123,6 +123,16 @@ local function name_of(preset, fallback)
 	return tostring(fallback or "")
 end
 
+-- A moon setting before difficulty, as the game really uses it. A setting the
+-- difficulty modifies starts from the class default, not the moon's own value
+-- (Modifiable's base_<prop>, CommonLua/Classes/Modifiers.lua), so e.g. Concordia's
+-- resources x0.4 only applies on a difficulty that leaves that setting alone.
+local function moon_base(prop)
+	local moon = MoonInstance
+	if moon.modifications and moon.modifications[prop] then return num(moon["base_" .. prop]) end
+	return num(moon[prop])
+end
+
 -- Difficulty multipliers per source, in percent.
 local function difficulty_multipliers(def)
 	local mul = {}
@@ -145,8 +155,7 @@ local function difficulty_section()
 		{ "Buildings", mul.ProgressBuildingsFactor or 100 },
 		{ "Resources", mul.ProgressResourcesFactor or 100 },
 	}
-	local moon_def = (global("Moons") or {})[Game.moon]
-	if num(moon_def and moon_def.ProgressYear) > 0 then
+	if moon_base("ProgressYear") > 0 then
 		table.insert(sources, 1, { "Time", mul.ProgressYear or 100 })
 	end
 	local same = true
@@ -165,9 +174,9 @@ end
 local function moon_section()
 	local def = (global("Moons") or {})[Game.moon]
 	local details = {}
-	local buildings, resources = def and def.ProgressBuildingsFactor, def and def.ProgressResourcesFactor
-	if buildings and buildings ~= 100 then details[#details + 1] = { "Buildings", times(buildings) } end
-	if resources and resources ~= 100 then details[#details + 1] = { "Resources", times(resources) } end
+	local buildings, resources = moon_base("ProgressBuildingsFactor"), moon_base("ProgressResourcesFactor")
+	if buildings ~= 100 then details[#details + 1] = { "Buildings", times(buildings) } end
+	if resources ~= 100 then details[#details + 1] = { "Resources", times(resources) } end
 	local min, max = variation()
 	if min ~= max then
 		details[#details + 1] = { "Total, changes hourly", times(min) .. " to " .. times(max) }

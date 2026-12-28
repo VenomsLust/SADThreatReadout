@@ -34,8 +34,12 @@ Moons = {
   Jason = { display_name = "Jason", ProgressYear = 0, ProgressBuildingsFactor = 100, ProgressResourcesFactor = 50 },
   Chaos = { display_name = "Chaos", ProgressYear = 100, ProgressBuildingsFactor = 100, ProgressResourcesFactor = 100 },
 }
-MoonInstance = { ProgressSurvivor = 25, ProgressYear = 0, ProgressBuildingsFactor = 100,
-  ProgressResourcesFactor = 50, ProgressVariationMin = 100, ProgressVariationMax = 100 }
+-- Difficulty applies to base_<prop>, which is the class default, not the moon's value.
+MoonInstance = setmetatable({ ProgressSurvivor = 25, ProgressYear = 0, ProgressBuildingsFactor = 125,
+  ProgressResourcesFactor = 125, ProgressVariationMin = 100, ProgressVariationMax = 100,
+  modifications = { ProgressSurvivor = {}, ProgressBuildingsFactor = {}, ProgressResourcesFactor = {} } },
+  { __index = { base_ProgressSurvivor = 20, base_ProgressYear = 0,
+    base_ProgressBuildingsFactor = 100, base_ProgressResourcesFactor = 100 } })
 rules = {}
 function IsGameRuleActive(id) return rules[id] end
 GameState = {}
