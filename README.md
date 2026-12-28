@@ -23,3 +23,8 @@ The tests run the mod's Lua outside the game, against stand-ins for the engine:
 pip install -e ".[dev]"
 pytest
 ```
+
+## Preview image
+
+The Workshop preview is `mod/ThreatReadout/Images/Preview.jpg` (1024×1024, under Steam's
+1 MB limit). Its full-size source is `art/preview-source.png`, which is not shipped.
