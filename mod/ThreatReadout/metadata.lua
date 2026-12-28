@@ -6,11 +6,14 @@ return PlaceObj('ModDef', {
 	'id', "ThreatReadout",
 	'author', "VenomsLust",
 	'version_minor', 1,
-	'version', 1,
+	'version', 3,
 	'lua_revision', 233360,
 	'saved_with_revision', 373414,
 	'code', {
 		"Code/ThreatReadout.lua",
 	},
+	'saved', 1798463293,
+	'code_hash', 136206513600102535,
+	'steam_id', "3865077106",
 	'TagInterface', true,
 })

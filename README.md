@@ -8,7 +8,7 @@ How the game works these out, and the design: [NOTES.md](NOTES.md).
 
 ## Install
 
-Copy `mod/ThreatReadout` into the game's Mods folder, then enable **Threat Readout** in
+Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865077106), or copy `mod/ThreatReadout` into the game's Mods folder, then enable **Threat Readout** in
 the in-game Mod Manager:
 
 ```powershell

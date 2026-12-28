@@ -1,14 +1,14 @@
 # Threat Readout: design notes
 
-Status (2026-12-28): first version built (`mod/ThreatReadout`) and seen working in game
-(Medium, Concordia, 1 survivor, Compass on). Remaining checks are at the end.
+Status (2026-12-28): v0.1 is on the Steam Workshop (item 3865077106). Remaining checks
+are at the end.
 
 A small *Stranded: Alien Dawn* mod that shows enemy wave strength on the standard
 HUD, with a tooltip breaking down where it comes from. Display only: it reads the
 game's values and changes nothing.
 
-Everything here comes from reading the game's Lua (`ModTools\Src` in the game
-folder). None of it has been checked in a running game.
+The mechanics come from reading the game's Lua (`ModTools\Src` in the game folder);
+what has been seen in a running game is listed near the end.
 
 ## How wave strength works
 
