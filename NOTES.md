@@ -229,11 +229,12 @@ The game has its own readout of these numbers in the pause menu
 - The icon (`UI/Hud/st_combat`, a crosshair) fits the strip
 - At maximum UI scale the strip overlaps the resource bar a little; not worth changing
 - Very Hard, 8 survivors: Time and per-source Difficulty rows are right, and 4 digits fit
+- The split defense and storage rows add up to their headers
 - Tooltip matches the resource bar's look; the sources add up to the HUD number
 
 ## Check in game
 
-- The split defense and storage rows, and the tooltip's height at maximum UI scale
+- The tooltip's height at maximum UI scale
 - The strip against the portraits with 11+ survivors and the resource bar hidden
 - Gamepad: can the tooltip be reached?
 - Chaos and Jason tooltips, and a Peaceful game (hidden)
