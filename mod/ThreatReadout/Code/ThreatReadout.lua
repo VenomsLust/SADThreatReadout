@@ -23,7 +23,10 @@ TR.Config = {
 	icon_size = 24,
 	number_width = 42,      -- fits 4 digits, so the strip doesn't resize
 	end_margin = 20,        -- clears the strip's angled right end
-	gap = 8,                -- between the Indoors/Outdoors label and the readout
+	-- Extra space before the readout and between icon and number. None: at maximum UI
+	-- scale the number only just clears the resource bar.
+	gap = 0,
+	icon_gap = 0,
 	storage_rows = 5,       -- biggest kinds of stored goods to name; the rest are combined
 	tooltip_cache_ms = 500, -- the engine asks for tooltip text many times a second
 }
@@ -387,7 +390,7 @@ function TR.build(strip_row)
 		Margins = box(0, 0, cfg.end_margin, 0),
 		VAlign = "center",
 		LayoutMethod = "HList",
-		LayoutHSpacing = 4,
+		LayoutHSpacing = cfg.icon_gap,
 		FoldWhenHidden = true,
 		Background = transparent,
 		FocusedBackground = transparent,

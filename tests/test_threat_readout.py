@@ -162,7 +162,7 @@ def test_attaches_at_the_end_of_the_strip(load):
     assert g.strip_row[4].Id == "idThreatReadout"
     assert tr.ui.text.text == "412"
     # the angled-end margin moves from the label to the readout
-    assert g.strip_row[3].Margins[3] == 8 and g.strip_row[4].Margins[3] == 20
+    assert g.strip_row[3].Margins[3] == 0 and g.strip_row[4].Margins[3] == 20
     assert "Survivors" in g.strip_row[4].GetRolloverText(g.strip_row[4])[1]
     assert len(g.printed) == 0
 
