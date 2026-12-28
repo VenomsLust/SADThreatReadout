@@ -45,10 +45,17 @@ def test_tooltip_hard_concordia(load):
         "  6 survivors x 25|150",
         "Buildings|170",
         "  Construction materials|57",
-        "  Defenses and special items|113",
+        "  Turrets|63",
+        "  Other special items|45",
+        "  Traps and lures|5",
         "Resources|92",
         "  Equipped gear|15",
-        "  In storage|77",
+        "  Medicines|25",
+        "  Cooked meals|15",
+        "  Building materials|3",
+        "  Fabrics and leather|3",
+        "  Raw food|1",
+        "  Everything else|30",
     ]
 
 
@@ -56,15 +63,33 @@ def test_row_format_matches_the_game(load):
     _, tr = load()
     text = tr.tooltip()
     assert "<color HUDAmount>Survivors</color><right>150<left>" in text
-    assert "\t<color HUDAmount>In storage</color><right><em>77</em><left>" in text
+    assert "\t<color HUDAmount>Medicines</color><right><em>25</em><left>" in text
 
 
 def test_details_never_exceed_the_header(load):
     # A turret built since the last hourly update: the header doesn't include it yet.
     _, tr = load("EventProgressBuildings = 50")
     r = rows(tr)
-    assert "  Defenses and special items|50" in r
+    assert "  Turrets|50" in r and not any("Traps" in x for x in r)
     assert "  Construction materials|0" in r
+
+
+def test_nothing_stored_leaves_only_equipment(load):
+    _, tr = load("Players[1].displayed_amounts = false; EventProgressResources = 15")
+    r = rows(tr)
+    assert r[r.index("Resources|15") + 1 :] == ["  Equipped gear|15"]
+
+
+def test_every_surcharged_building_has_a_kind():
+    """Against the installed game: a building we don't list would show as "Other"."""
+    src = Path("C:/Program Files (x86)/Steam/steamapps/common/Stranded Alien Dawn/ModTools/Src")
+    if not src.exists():
+        pytest.skip("game source not installed")
+    code = CODE.read_text(encoding="utf-8")
+    files = [*src.glob("Lua/BuildingCompositeDef/*.lua"), *src.glob("DLC/*/Code/BuildingCompositeDef/*.lua")]
+    names = [f.name.split(".")[0] for f in files if "\n\tprogress = " in f.read_text(encoding="utf-8")]
+    assert len(names) >= 20
+    assert [n for n in names if f"{n} = " not in code] == []
 
 
 def test_difficulty_rows_differ_per_source(load):
@@ -72,7 +97,7 @@ def test_difficulty_rows_differ_per_source(load):
     r = rows(tr)
     i = r.index("Difficulty|Very Hard")
     assert r[i + 1 : i + 4] == ["  Survivors|x1.5", "  Buildings|x1.75", "  Resources|x1.75"]
-    assert r[r.index("Time|25") + 1] == "  50 per year|25"
+    assert r[r.index("Time|25") + 1] == "  0.5 years x 50|25"
 
 
 def test_hard_on_a_moon_with_time_is_not_all_sources(load):

@@ -18,12 +18,13 @@ if not TR then TR = {}; rawset(_G, "ThreatReadout", TR) end
 
 TR.Version = "0.1.0"
 
-TR.Config = TR.Config or {
+TR.Config = {
 	icon = "UI/Hud/st_combat",
 	icon_size = 24,
 	number_width = 42,      -- fits 4 digits, so the strip doesn't resize
 	end_margin = 20,        -- clears the strip's angled right end
 	gap = 8,                -- between the Indoors/Outdoors label and the readout
+	storage_rows = 5,       -- biggest kinds of stored goods to name; the rest are combined
 	tooltip_cache_ms = 500, -- the engine asks for tooltip text many times a second
 }
 
@@ -64,18 +65,80 @@ function TR.total()
 	return min == max and progress("") or progress("NoVar")
 end
 
--- Points from the "progress" surcharge on defenses and special items
--- (GetProgressBuildings in Lua/Moon.lua).
+-- Buildings that carry a "progress" surcharge, by class.
+local building_kinds = {
+	Turret_MachineGun = "Turrets", Turret_Laser = "Turrets",
+	Turret_FlakCannon = "Turrets", Turret_MissileLauncher = "Turrets",
+	CrawlerBuildingMachineGun = "Turrets", CrawlerBuildingLaserGun = "Turrets",
+	CrawlerBuildingMissileTurret = "Turrets",
+	Trap = "Traps and lures", LandMine = "Traps and lures", Flamethrower = "Traps and lures",
+	MeatLureStand = "Traps and lures", MilitarySiren = "Traps and lures",
+	CombatMech = "Mechs and robots", SmallMech = "Mechs and robots",
+	RobotStationCombat = "Mechs and robots", RobotStationCombatDrone = "Mechs and robots",
+	RobotStationHeavyCombat = "Mechs and robots",
+	OrbitalRadio = "Communications", OrbitalAntenna = "Communications",
+	MilitaryWonder = "Ansible Relay",
+}
+
+-- The resource bar's groups (Data/Resource.lua).
+local resource_kinds = {
+	{ "FoodProcessed", "Cooked meals" },
+	{ "FoodRaw", "Raw food" },
+	{ "Medicine", "Medicines" },
+	{ "ElectronicComponents", "Electronic components" },
+	{ "FabricsAllPlusRaw", "Fabrics and leather" },
+	{ "CraftingResourcesBulk", "Crafting materials" },
+	{ "Apparel", "Apparel" },
+	{ "Weapons", "Weapons" },
+	{ "Tools", "Tools" },
+}
+
+local function resource_kind(id, def)
+	if def.group == "ConstructionMaterials" then return "Building materials" end
+	local in_group = global("IsResourceInGroup")
+	for _, kind in ipairs(in_group and resource_kinds or {}) do
+		if in_group(id, kind[1]) then return kind[2] end
+	end
+end
+
+-- Points per kind of building from the "progress" surcharge on defenses and special
+-- items (GetProgressBuildings in Lua/Moon.lua).
 local function surcharge_points()
-	local sum, is_virtual = 0, global("IsVirtual")
+	local sums, is_virtual = {}, global("IsVirtual")
 	for _, player in ipairs(global("Players") or {}) do
 		for _, label in ipairs(const.Gameplay.BuildingEventProgressLabels or {}) do
 			for _, bld in ipairs(player.labels and player.labels[label] or {}) do
-				if not (is_virtual and is_virtual(bld)) then sum = sum + num(bld.progress) end
+				local points = num(bld.progress)
+				if points > 0 and not (is_virtual and is_virtual(bld)) then
+					local kind = building_kinds[bld.class] or "Other special items"
+					sums[kind] = (sums[kind] or 0) + points
+				end
 			end
 		end
 	end
-	return MulDivRound(sum, num(MoonInstance.ProgressBuildingsFactor), 100000)
+	for kind, sum in pairs(sums) do
+		sums[kind] = MulDivRound(sum, num(MoonInstance.ProgressBuildingsFactor), 100000)
+	end
+	return sums
+end
+
+-- Points per kind of stored goods (GetProgressResources in Lua/Moon.lua). Goods
+-- without a kind are left to "Everything else".
+local function storage_points()
+	local sums, resources = {}, global("Resources") or {}
+	for _, player in ipairs(global("Players") or {}) do
+		for id, amount in pairs(player.displayed_amounts or {}) do
+			local def = resources[id]
+			local points = num(def and def.progress) * num(amount)
+			local kind = points > 0 and resource_kind(id, def)
+			if kind then sums[kind] = (sums[kind] or 0) + points end
+		end
+	end
+	for kind, sum in pairs(sums) do
+		local scaled = MulDivRound(sum, 1, 10000)
+		sums[kind] = MulDivRound(scaled, num(MoonInstance.ProgressResourcesFactor), 100000)
+	end
+	return sums
 end
 
 -- Points from what survivors wear and carry (GetProgressResources in Lua/Moon.lua).
@@ -101,6 +164,25 @@ end
 local function split(total, part)
 	part = Min(Max(part, 0), total)
 	return part, total - part
+end
+
+-- Rows for the biggest kinds, largest first, and what is left of the total.
+local function biggest(total, sums, limit)
+	local kinds = {}
+	for kind, points in pairs(sums) do
+		if points > 0 then kinds[#kinds + 1] = kind end
+	end
+	table.sort(kinds, function(a, b)
+		if sums[a] ~= sums[b] then return sums[a] > sums[b] end
+		return a < b
+	end)
+	local rows = {}
+	for i = 1, Min(#kinds, limit or #kinds) do
+		local part
+		part, total = split(total, sums[kinds[i]])
+		if part > 0 then rows[#rows + 1] = { kinds[i], part } end
+	end
+	return rows, total
 end
 
 -- "x1.25" from 125
@@ -197,8 +279,10 @@ function TR.sections()
 
 	add("Hope's sentience", progress("Bonus"))
 
-	local time = progress("Time")
-	add("Time", time, { { num(moon.ProgressYear) .. " per year", time } })
+	local time, per_year = progress("Time"), num(moon.ProgressYear)
+	local tenths = per_year > 0 and MulDivRound(time, 10, per_year) or 0
+	local years = MulDivRound(tenths - tenths % 10, 1, 10) .. "." .. tenths % 10
+	add("Time", time, { { years .. " years x " .. per_year, time } })
 
 	local survivors, each = progress("Survivors"), num(moon.ProgressSurvivor)
 	local count = each > 0 and MulDivRound(survivors, 1, each) or 0
@@ -207,15 +291,18 @@ function TR.sections()
 
 	local buildings = progress("Buildings")
 	if buildings > 0 then
-		local special, materials = split(buildings, surcharge_points())
-		add("Buildings", buildings,
-			{ { "Construction materials", materials }, { "Defenses and special items", special } })
+		local details, materials = biggest(buildings, surcharge_points())
+		table.insert(details, 1, { "Construction materials", materials })
+		add("Buildings", buildings, details)
 	end
 
 	local resources = progress("Resources")
 	if resources > 0 then
 		local equipped, stored = split(resources, equipment_points())
-		add("Resources", resources, { { "Equipped gear", equipped }, { "In storage", stored } })
+		local details, rest = biggest(stored, storage_points(), TR.Config.storage_rows)
+		table.insert(details, 1, { "Equipped gear", equipped })
+		if rest > 0 then details[#details + 1] = { "Everything else", rest } end
+		add("Resources", resources, details)
 	end
 	return list
 end

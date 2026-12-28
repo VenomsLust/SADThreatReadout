@@ -51,7 +51,11 @@ EventProgressTime, EventProgressBonus = 0, 0
 EventProgressSurvivors, EventProgressBuildings, EventProgressResources = 150, 170, 92
 
 EquipSlots = { "Weapon", "Hat" }
-Resources = { Gun = { progress = 60000 } }
+Resources = { Gun = { progress = 60000 }, Wood = { progress = 200, group = "ConstructionMaterials" },
+  Cake = { progress = 12000 }, MedKit = { progress = 10000 }, Cotton = { progress = 400 },
+  Potato = { progress = 200 }, Coffee = { progress = 10000 }, Water = { progress = 0 } }
+local groups = { Cake = "FoodProcessed", MedKit = "Medicine", Cotton = "FabricsAllPlusRaw", Potato = "FoodRaw" }
+function IsResourceInGroup(res, group) return groups[res] == group end
 local function survivor(item, dead)
   return { IsDead = function() return dead end,
     GetEquipment = function(self, slot) return slot == "Weapon" and item or nil end }
@@ -59,8 +63,11 @@ end
 function IsVirtual(b) return b.virtual end
 Players = { { labels = {
   Survivors = { survivor(Resources.Gun), survivor("Gun"), survivor(), survivor(Resources.Gun, true) },
-  Buildings = { { progress = 30000 }, { progress = 60000 }, { progress = 60000, virtual = true }, {} },
-} } }
+  Buildings = { { class = "Turret_Laser", progress = 30000 }, { class = "Turret_MissileLauncher", progress = 20000 },
+    { class = "Trap", progress = 2000 }, { class = "Trap", progress = 2000 }, { class = "ModdedThing", progress = 36000 },
+    { class = "Turret_Laser", progress = 60000, virtual = true }, { class = "Bed" } },
+}, displayed_amounts = { Wood = 100000, Cake = 10000, MedKit = 20000, Cotton = 50000, Potato = 40000,
+  Coffee = 4000, Water = 9000000 } } }
 
 -- windows
 local Win = {}

@@ -114,11 +114,15 @@ amounts on the right. No icons (decided 2026-12-28). Contents are a proposal. Ex
     Survivors                           150
         6 survivors x 25                150
     Buildings                           170
-        Construction materials           80
-        Defenses and special items       90
+        Construction materials           60
+        Turrets                          90
+        Traps and lures                  20
     Resources                            92
         Equipped gear                    30
-        In storage                       62
+        Medicines                        25
+        Cooked meals                     15
+        Building materials               10
+        Everything else                  12
 
 - Summary line: time to the next wave, not its size (decided 2026-12-28). Proposed
   wording, from the longer cooldown to one day later:
@@ -128,8 +132,15 @@ amounts on the right. No icons (decided 2026-12-28). Contents are a proposal. Ex
   Whole days on purpose: the exact earliest hour is known, but showing it would take
   away the surprise.
 - Order is fixed, from least to most volatile (decided 2026-12-28): Difficulty, Moon,
-  Hope's bonus, Time, Survivors, Buildings, Resources. Details inside a header follow
-  the same idea.
+  Hope's bonus, Time, Survivors, Buildings, Resources.
+- Defenses and stored goods are split by kind (decided 2026-12-28), biggest first:
+  - Defenses: Turrets (crawler guns too), Traps and lures (with flamethrower and
+    siren), Mechs and robots, Communications (orbital radio and antenna), Ansible
+    Relay. Listed by class in the code; a test checks the list against the game's
+    source. Buildings from other mods show as "Other special items".
+  - Stored goods: the resource bar's groups, with the ten building materials
+    combined. The five biggest are named (`storage_rows`), the rest are "Everything
+    else". With four, "Everything else" was the biggest row on a large colony.
 - Difficulty and Moon always show. They aren't points: they scale the sources below,
   whose numbers already include them.
   - Difficulty: one "All sources" row when the multipliers match (Hard), otherwise a
@@ -212,15 +223,17 @@ The game has its own readout of these numbers in the pause menu
 - Exact number, or a label such as Low / High as well?
 - Any mod options?
 
-## Seen in game (2026-12-28, one save)
+## Seen in game (2026-12-28, two saves)
 
 - The strip grows to fit, clear of the resource bar, and Compass sits below untouched
 - The icon (`UI/Hud/st_combat`, a crosshair) fits the strip
 - At maximum UI scale the strip overlaps the resource bar a little; not worth changing
+- Very Hard, 8 survivors: Time and per-source Difficulty rows are right, and 4 digits fit
 - Tooltip matches the resource bar's look; the sources add up to the HUD number
 
 ## Check in game
 
+- The split defense and storage rows, and the tooltip's height at maximum UI scale
 - The strip against the portraits with 11+ survivors and the resource bar hidden
 - Gamepad: can the tooltip be reached?
 - Chaos and Jason tooltips, and a Peaceful game (hidden)
